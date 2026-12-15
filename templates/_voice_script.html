@@ -1,20 +1,40 @@
 <script>
 document.querySelectorAll(".voice-box").forEach(function (box) {
-  const rec = box.querySelector(".vRec"), stop = box.querySelector(".vStop");
-  const del = box.querySelector(".vDel"), time = box.querySelector(".vTime");
-  const play = box.querySelector(".vPlay"), msg = box.querySelector(".vMsg");
+  const rec = box.querySelector(".vRec");
+  const stop = box.querySelector(".vStop");
+  const del = box.querySelector(".vDel");
+  const time = box.querySelector(".vTime");
+  const play = box.querySelector(".vPlay");
+  const msg = box.querySelector(".vMsg");
   const fileIn = box.querySelector(".vFile");
+  const form = box.closest("form");
   const MAX = 60;
-  let mr = null, chunks = [], stream = null, timer = null, secs = 0;
+  let mr = null, chunks = [], stream = null, timer = null, secs = 0, blobUrl = null;
+
+  function clearAudioPreview() {
+    if (blobUrl) {
+      URL.revokeObjectURL(blobUrl);
+      blobUrl = null;
+    }
+    play.pause();
+    play.removeAttribute("src");
+    play.load();
+    play.classList.add("d-none");
+    del.classList.add("d-none");
+  }
 
   function release() {
     clearInterval(timer);
-    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    timer = null;
+    if (stream) {
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      stream = null;
+    }
   }
 
   rec.onclick = async function () {
     msg.textContent = "";
-    if (!navigator.mediaDevices || !window.MediaRecorder) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
       msg.textContent = "Voice recording is not supported in this browser. Please type your message.";
       return;
     }
@@ -25,46 +45,73 @@ document.querySelectorAll(".voice-box").forEach(function (box) {
       return;
     }
     chunks = [];
-    mr = new MediaRecorder(stream);
-    mr.ondataavailable = function (e) { if (e.data.size > 0) chunks.push(e.data); };
+    try {
+      mr = new MediaRecorder(stream);
+    } catch (e) {
+      release();
+      msg.textContent = "Could not start audio recorder in this browser.";
+      return;
+    }
+
+    mr.ondataavailable = function (e) {
+      if (e.data && e.data.size > 0) chunks.push(e.data);
+    };
+
     mr.onstop = function () {
       release();
       time.textContent = "";
-      const full = mr.mimeType || "audio/webm";
+      const full = (mr && mr.mimeType) ? mr.mimeType : "audio/webm";
       const type = full.split(";")[0];
       const ext = type.indexOf("ogg") >= 0 ? "ogg" : (type.indexOf("mp4") >= 0 ? "m4a" : "webm");
       const blob = new Blob(chunks, { type: type });
-      const dt = new DataTransfer();
-      dt.items.add(new File([blob], "voice." + ext, { type: type }));
-      fileIn.files = dt.files;
-      play.src = URL.createObjectURL(blob);
+      try {
+        const dt = new DataTransfer();
+        dt.items.add(new File([blob], "voice." + ext, { type: type }));
+        fileIn.files = dt.files;
+      } catch (e) {
+        msg.textContent = "Recorded audio could not be attached in this browser.";
+      }
+      clearAudioPreview();
+      blobUrl = URL.createObjectURL(blob);
+      play.src = blobUrl;
       play.classList.remove("d-none");
       del.classList.remove("d-none");
       rec.classList.remove("d-none");
       rec.textContent = "🎤 Record again";
       stop.classList.add("d-none");
     };
+
     mr.start();
     secs = 0;
     time.textContent = "Recording 0s";
     timer = setInterval(function () {
       secs++;
       time.textContent = "Recording " + secs + "s";
-      if (secs >= MAX) mr.stop();
+      if (secs >= MAX && mr && mr.state === "recording") mr.stop();
     }, 1000);
     rec.classList.add("d-none");
     stop.classList.remove("d-none");
     del.classList.add("d-none");
   };
 
-  stop.onclick = function () { if (mr && mr.state !== "inactive") mr.stop(); };
+  stop.onclick = function () {
+    if (mr && mr.state !== "inactive") mr.stop();
+  };
 
   del.onclick = function () {
     fileIn.value = "";
-    play.removeAttribute("src");
-    play.classList.add("d-none");
-    del.classList.add("d-none");
+    clearAudioPreview();
     rec.textContent = "🎤 Record";
+    msg.textContent = "";
   };
+
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      if (mr && mr.state === "recording") {
+        e.preventDefault();
+        msg.textContent = "Please click Stop to finish your recording before submitting.";
+      }
+    });
+  }
 });
 </script>

@@ -1,58 +1,53 @@
 {% extends "base.html" %}
 {% block content %}
 
-<h3>Payments Waiting for Verification</h3>
-
-<div class="table-responsive">
-  <table class="table table-striped mt-3">
-    <thead>
-      <tr>
-        <th>Member</th>
-        <th>Month</th>
-        <th>Amount</th>
-        <th>UTR</th>
-        <th>Submitted</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      {% for r in rows %}
-      <tr>
-        <td>{{ r.name }}</td>
-        <td>{{ r.month }}</td>
-        <td>₹{{ r.amount }}</td>
-        <td>{{ r.utr }}</td>
-        <td>{{ r.submitted_at.strftime('%d %b %Y') }}</td>
-
-        <td>
-          <form method="POST"
-                action="/admin/payments/{{ r.id }}/verify"
-                class="d-inline">
-            <button class="btn btn-sm btn-success">
-              Verify
-            </button>
-          </form>
-
-          <form method="POST"
-                action="/admin/payments/{{ r.id }}/reject"
-                class="d-inline">
-            <button class="btn btn-sm btn-danger">
-              Reject
-            </button>
-          </form>
-        </td>
-      </tr>
-
-      {% else %}
-      <tr>
-        <td colspan="6" class="text-center">
-          Nothing to verify.
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<div class="sc-page-header">
+  <div>
+    <h3 class="fw-bold mb-1">Payments Waiting for Verification</h3>
+    <p class="text-muted small mb-0">Review member UTR submissions and verify or reject</p>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="/dashboard">Back to dashboard</a>
 </div>
 
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>Month</th>
+          <th>Amount</th>
+          <th>UTR</th>
+          <th>Submitted</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td class="fw-medium">{{ r.name }}</td>
+          <td>{{ r.month }}</td>
+          <td>₹{{ r.amount }}</td>
+          <td class="font-monospace text-nowrap">{{ r.utr }}</td>
+          <td class="text-nowrap">{{ r.submitted_at.strftime('%d %b %Y') }}</td>
+          <td>
+            <div class="d-flex flex-wrap gap-1">
+              <form method="POST" action="/admin/payments/{{ r.id }}/verify" class="m-0">
+                <button type="submit" class="btn btn-sm btn-success">Verify</button>
+              </form>
+              <form method="POST" action="/admin/payments/{{ r.id }}/reject" class="m-0" onsubmit="return confirm('Reject this payment?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">Nothing to verify right now.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}

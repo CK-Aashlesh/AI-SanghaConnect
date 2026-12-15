@@ -1,9 +1,11 @@
-<div class="voice-box border rounded p-2 mb-2">
-  <div class="small text-muted mb-1">Voice message (optional, up to 60 seconds)</div>
-  <button type="button" class="btn btn-outline-danger btn-sm vRec">🎤 Record</button>
-  <button type="button" class="btn btn-outline-secondary btn-sm vStop d-none">⏹ Stop</button>
-  <button type="button" class="btn btn-outline-secondary btn-sm vDel d-none">Delete</button>
-  <span class="ms-2 small vTime"></span>
+<div class="voice-box border rounded bg-light p-2 p-sm-3 mb-2">
+  <div class="small text-muted mb-2">Voice message (optional, up to 60 seconds)</div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <button type="button" class="btn btn-outline-danger btn-sm vRec">🎤 Record</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm vStop d-none">⏹ Stop</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm vDel d-none">Delete</button>
+    <span class="small fw-medium vTime"></span>
+  </div>
   <audio class="vPlay d-none w-100 mt-2" controls></audio>
   <input type="file" name="voice" class="vFile d-none" accept="audio/*">
   <div class="small text-danger mt-1 vMsg"></div>

@@ -1,97 +1,90 @@
 {% extends "base.html" %}
-
 {% block content %}
 
-<h3>My Contributions</h3>
+<div class="sc-page-header">
+  <div>
+    <h3 class="fw-bold mb-1">My Contributions</h3>
+    <p class="text-muted small mb-0">View monthly contribution history and submit UPI payment UTR</p>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="/dashboard">Back to dashboard</a>
+</div>
 
-<div class="table-responsive">
-  <table class="table table-bordered mt-3">
+<div class="row g-4 align-items-start">
+  <div class="col-12 col-lg-7">
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+            <tr>
+              <td class="fw-medium">{{ r.month }}</td>
+              <td>₹{{ r.amount }}</td>
+              <td>
+                {% if r.status == 'Paid' %}
+                  <span class="badge bg-success">Paid</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Pending</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="3" class="text-center text-muted py-4">No records yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
-    <thead>
-      <tr>
-        <th>Month</th>
-        <th>Amount</th>
-        <th>Status</th>
-      </tr>
-    </thead>
+  <div class="col-12 col-lg-5">
+    <div class="card p-3 p-sm-4">
+      <h5 class="fw-bold mb-3">Pay via UPI</h5>
 
-    <tbody>
+      <div class="text-center mb-3">
+        <img
+          src="{{ url_for('static', filename='qr.png') }}"
+          class="sc-qr-img"
+          alt="Sangha UPI QR"
+        >
+      </div>
 
-      {% for r in rows %}
-      <tr>
-
-        <td>{{ r.month }}</td>
-        <td>₹{{ r.amount }}</td>
-
-        <td>
-          {% if r.status == 'Paid' %}
-            <span class="badge bg-success">Paid</span>
-          {% else %}
-            <span class="badge bg-warning text-dark">Pending</span>
-          {% endif %}
-        </td>
-
-      </tr>
-
+      {% if rows and rows[0].status == 'Paid' %}
+        <div class="alert alert-success mb-0">
+          This month is paid. Thank you!
+        </div>
       {% else %}
+        <p class="small text-muted mb-3">
+          Scan the QR code, complete your UPI payment, then enter the 12-digit UTR number below.
+        </p>
 
-      <tr>
-        <td colspan="3" class="text-center">
-          No records yet.
-        </td>
-      </tr>
-
-      {% endfor %}
-
-    </tbody>
-
-  </table>
+        <form method="POST" action="/submit-utr">
+          <div class="mb-3">
+            <label class="form-label" for="utrInput">12-digit UTR / Transaction number</label>
+            <input
+              id="utrInput"
+              class="form-control"
+              name="utr"
+              placeholder="e.g. 123456789012"
+              inputmode="numeric"
+              pattern="[0-9]{12}"
+              maxlength="12"
+              title="Enter exactly 12 numeric digits"
+              required
+            >
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Submit UTR</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
 </div>
-
-<div class="card p-3 mt-4" style="max-width:380px">
-
-  <h5>Pay via UPI</h5>
-
-  <img
-    src="{{ url_for('static', filename='qr.png') }}"
-    class="img-fluid mb-2"
-    alt="Sangha UPI QR"
-  >
-
-  {% if not rows or rows[0].status != 'Paid' %}
-  <p class="small text-muted">
-    Scan, pay, then enter the UTR number below.
-  </p>
-  {% endif %}
-
-  {% if rows and rows[0].status == 'Paid' %}
-
-  <p class="text-success mb-0">
-    This month is paid. Thank you.
-  </p>
-
-{% else %}
-
-  <form method="POST" action="/submit-utr">
-
-    <input
-      class="form-control mb-2"
-      name="utr"
-      placeholder="UTR / Transaction number"
-      inputmode="numeric"
-      pattern="[0-9]{12}"
-      maxlength="12"
-      required
-    >
-
-    <button class="btn btn-primary">
-      Submit UTR
-    </button>
-
-  </form>
-
-{% endif %}
-
-</div>
-
 {% endblock %}

@@ -1,181 +1,89 @@
 {% extends "base.html" %}
-
 {% block content %}
 
+<div class="sc-page-header">
+  <div>
+    <h2 class="fw-bold mb-1">Member Dashboard</h2>
+    <p class="text-muted mb-0">Welcome to your AI-SanghaConnect account</p>
+  </div>
+  <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">Member Account</span>
+</div>
+
 <!-- Summary Cards -->
-
 <div class="row g-3 mb-4">
-
-  <!-- Monthly Contribution Status -->
   <div class="col-12 col-md-4">
-    <div class="card text-center p-3 h-100">
-      <h6 class="text-muted">{{ stats.month }}</h6>
-
-      <h3 class="{% if stats.this_month == 'Paid' %}text-success{% else %}text-warning{% endif %}">
+    <div class="card sc-stat-card text-center p-3 h-100">
+      <div class="small text-muted mb-1">{{ stats.month }}</div>
+      <h3 class="fw-bold mb-0 {% if stats.this_month == 'Paid' %}text-success{% elif stats.this_month == 'Pending' %}text-warning{% else %}text-secondary{% endif %}">
         {{ stats.this_month }}
       </h3>
     </div>
   </div>
 
-  <!-- Total Paid -->
   <div class="col-6 col-md-4">
-    <div class="card text-center p-3 h-100">
-      <h6 class="text-muted">Total Paid</h6>
-      <h3>₹{{ stats.total_paid }}</h3>
+    <div class="card sc-stat-card text-center p-3 h-100">
+      <div class="small text-muted mb-1">Total Paid</div>
+      <h3 class="fw-bold text-primary mb-0">₹{{ stats.total_paid }}</h3>
     </div>
   </div>
 
-  <!-- Loan Balance -->
   <div class="col-6 col-md-4">
-    <div class="card text-center p-3 h-100">
-      <h6 class="text-muted">Loan Balance</h6>
-      <h3>₹{{ stats.loan_balance }}</h3>
+    <div class="card sc-stat-card text-center p-3 h-100">
+      <div class="small text-muted mb-1">Loan Balance</div>
+      <h3 class="fw-bold mb-0">₹{{ stats.loan_balance }}</h3>
     </div>
   </div>
-
 </div>
-
-
-<!-- Member Dashboard Header -->
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-
-  <div>
-    <h2 class="fw-bold mb-1">Member Dashboard</h2>
-
-    <p class="text-muted mb-0">
-      Welcome to your AI-SanghaConnect account
-    </p>
-  </div>
-
-</div>
-
 
 <!-- Quick Actions -->
-
-<div class="mt-5">
-
-  <h4 class="fw-bold mb-3">Quick Actions</h4>
-
-  <div class="d-flex flex-wrap gap-2 mb-4">
-
-    <!-- Pay Contribution -->
-    <a class="btn btn-primary" href="/contributions">
-      Pay Contribution
-    </a>
-
-    <!-- Payment History -->
-    <a class="btn btn-primary" href="/payments">
-      Payment History
-    </a>
-
-    <!-- My Loans -->
-    <a class="btn btn-primary" href="/loans">
-      My Loans
-    </a>
-
-    <!-- Apply for Loan -->
-    <a class="btn btn-primary" href="/loans/apply">
-      Apply for Loan
-    </a>
-
-    <!-- Announcements -->
-    <a class="btn btn-primary" href="/announcements">
-      Announcements
-    </a>
-
-    <!-- Meetings -->
-    <a class="btn btn-primary" href="/meetings">
-      Meetings
-    </a>
-
-    <!-- Feedback -->
-    <a class="btn btn-primary" href="/feedback">
-      Feedback
-    </a>
-
-    <!-- Register Face -->
-    <a class="btn btn-primary" href="/face/register">
-      Register Face
-    </a>
-
-    <!-- Change Password -->
-    <a class="btn btn-primary" href="/change-password">
-      Change Password
-    </a>
-
+<div class="mb-4">
+  <h5 class="fw-bold mb-3">Quick Actions</h5>
+  <div class="sc-action-grid">
+    <a class="btn btn-primary sc-action-btn" href="/contributions">Pay Contribution</a>
+    <a class="btn btn-primary sc-action-btn" href="/payments">Payment History</a>
+    <a class="btn btn-primary sc-action-btn" href="/loans">My Loans</a>
+    <a class="btn btn-primary sc-action-btn" href="/loans/apply">Apply for Loan</a>
+    <a class="btn btn-primary sc-action-btn" href="/announcements">Announcements</a>
+    <a class="btn btn-primary sc-action-btn" href="/meetings">Meetings</a>
+    <a class="btn btn-primary sc-action-btn" href="/feedback">Feedback</a>
+    <a class="btn btn-outline-primary sc-action-btn" href="/face/register">Register Face</a>
+    <a class="btn btn-outline-primary sc-action-btn" href="/change-password">Change Password</a>
   </div>
-
 </div>
 
-
 <!-- Recent Activity -->
-
-<div class="mt-5">
-
-  <h4 class="fw-bold mb-3">Recent Activity</h4>
-
-  <div class="card shadow-sm border-0">
-
-    <div class="card-body">
-
-      <!-- Contribution Activity -->
-
-      <div class="d-flex justify-content-between align-items-center border-bottom py-3">
-
+<div>
+  <h5 class="fw-bold mb-3">Account Summary</h5>
+  <div class="card">
+    <div class="card-body py-2">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom py-3">
         <div>
           <strong>Monthly Contribution</strong>
-          <br>
-
-          <small class="text-muted">
+          <div class="small text-muted">
             {% if stats.this_month == 'Paid' %}
               Your contribution for {{ stats.month }} is paid.
             {% else %}
-              Your contribution for {{ stats.month }} is pending.
+              Your contribution for {{ stats.month }} is {{ stats.this_month|lower }}.
             {% endif %}
-          </small>
+          </div>
         </div>
-
         {% if stats.this_month == 'Paid' %}
-
-          <span class="badge bg-success">
-            Paid
-          </span>
-
+          <span class="badge bg-success">Paid</span>
+        {% elif stats.this_month == 'Pending' %}
+          <a href="/contributions" class="btn btn-sm btn-warning text-dark fw-medium">Pay Now</a>
         {% else %}
-
-          <span class="badge bg-warning text-dark">
-            Pending
-          </span>
-
+          <span class="badge bg-secondary">{{ stats.this_month }}</span>
         {% endif %}
-
       </div>
 
-
-      <!-- Loan Activity -->
-
-      <div class="d-flex justify-content-between align-items-center py-3">
-
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
         <div>
           <strong>Loan Activity</strong>
-          <br>
-
-          <small class="text-muted">
-            View your loan details and repayments.
-          </small>
+          <div class="small text-muted">View your loan details, schedule, and repayments.</div>
         </div>
-
-        <a href="/loans" class="btn btn-outline-primary btn-sm">
-          View Loans
-        </a>
-
+        <a href="/loans" class="btn btn-outline-primary btn-sm">View Loans</a>
       </div>
-
     </div>
-
   </div>
-
 </div>
-
 {% endblock %}

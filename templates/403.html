@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="text-center mt-5">
-  <h1 class="display-4">403</h1>
-  <p class="lead">Access denied. Admins only.</p>
-  <a class="btn btn-primary" href="/dashboard">Back to dashboard</a>
+<div class="card sc-auth-card text-center p-4">
+  <div class="card-body">
+    <h1 class="display-4 fw-bold text-danger">403</h1>
+    <p class="lead mb-3">Access denied. Admins only.</p>
+    <a class="btn btn-primary" href="/dashboard">Back to dashboard</a>
+  </div>
 </div>
 {% endblock %}

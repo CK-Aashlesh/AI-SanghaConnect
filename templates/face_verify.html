@@ -1,35 +1,89 @@
 {% extends "base.html" %}
 {% block content %}
-<h3>Face Verification</h3>
-<p class="text-muted">Look at the camera, then click Verify. Your photo is not stored.</p>
-<video id="video" autoplay playsinline width="320" height="240" class="border rounded"></video>
-<canvas id="canvas" width="320" height="240" class="d-none"></canvas>
-<div class="mt-2">
-  <button id="verify" class="btn btn-primary">Verify Face</button>
-  <form method="POST" action="/face/skip" class="d-inline">
-    <button class="btn btn-outline-secondary">Use password only</button>
-  </form>
+
+<div class="card sc-auth-card p-3 p-sm-4">
+  <div class="card-body p-0">
+    <h3 class="fw-bold mb-1">Face Verification</h3>
+    <p class="text-muted small mb-3">Look at the camera, then click Verify. Your photo is not stored.</p>
+
+    <div class="text-center mb-3">
+      <video id="video" autoplay playsinline muted class="sc-video-frame border"></video>
+      <canvas id="canvas" class="d-none"></canvas>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button id="verify" type="button" class="btn btn-primary flex-grow-1" disabled>Verify Face</button>
+      <form method="POST" action="/face/skip" class="flex-grow-1 m-0">
+        <button type="submit" class="btn btn-outline-secondary w-100">Use password only</button>
+      </form>
+    </div>
+
+    <div id="msg" class="small mt-2 text-muted" role="status">Starting camera...</div>
+  </div>
 </div>
-<p id="msg" class="mt-2"></p>
+
 <script>
-const video = document.getElementById("video");
-const msg = document.getElementById("msg");
-navigator.mediaDevices.getUserMedia({ video: true })
-  .then(s => { video.srcObject = s; })
-  .catch(() => { msg.textContent = "Camera not available. Use password only."; });
-document.getElementById("verify").onclick = async () => {
+(function () {
+  const video = document.getElementById("video");
   const canvas = document.getElementById("canvas");
-  canvas.getContext("2d").drawImage(video, 0, 0, 320, 240);
-  msg.textContent = "Checking... please wait.";
-  try {
-    const r = await fetch("/face/verify", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ image: canvas.toDataURL("image/jpeg", 0.9) })
-    });
-    const d = await r.json();
-    msg.textContent = d.message;
-    if (d.ok) setTimeout(() => { location.href = "/dashboard"; }, 1000);
-  } catch (e) { msg.textContent = "Something went wrong. Try again."; }
-};
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("verify");
+  let activeStream = null;
+
+  function setMsg(text, cls) {
+    msg.textContent = text;
+    msg.className = "small mt-2 " + (cls || "text-muted");
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setMsg("Camera not available. Use password only.", "text-danger");
+  } else {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+      .then(s => {
+        activeStream = s;
+        video.srcObject = s;
+        video.onloadedmetadata = () => {
+          btn.disabled = false;
+          setMsg("Camera ready. Click Verify Face when ready.", "text-muted");
+        };
+      })
+      .catch(() => {
+        setMsg("Camera not available. Use password only.", "text-danger");
+      });
+  }
+
+  window.addEventListener("pagehide", () => {
+    if (activeStream) activeStream.getTracks().forEach(t => t.stop());
+  });
+
+  btn.addEventListener("click", async () => {
+    if (!video.srcObject || !video.videoWidth) {
+      setMsg("Camera is not ready yet. You can use password only.", "text-danger");
+      return;
+    }
+    canvas.width = video.videoWidth || 320;
+    canvas.height = video.videoHeight || 240;
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    btn.disabled = true;
+    setMsg("Checking... please wait.", "text-primary");
+    try {
+      const r = await fetch("/face/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: canvas.toDataURL("image/jpeg", 0.9) })
+      });
+      const d = await r.json();
+      setMsg(d.message, d.ok ? "text-success fw-medium" : "text-danger");
+      if (d.ok) {
+        setTimeout(() => { location.href = "/dashboard"; }, 800);
+      } else {
+        btn.disabled = false;
+      }
+    } catch (e) {
+      setMsg("Something went wrong. Try again.", "text-danger");
+      btn.disabled = false;
+    }
+  });
+})();
 </script>
 {% endblock %}

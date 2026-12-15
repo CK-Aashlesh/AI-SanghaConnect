@@ -1,31 +1,54 @@
 {% extends "base.html" %}
-
 {% block content %}
+<div class="card sc-auth-card p-3 p-sm-4">
+  <div class="card-body p-0">
+    <h3 class="fw-bold mb-1">Welcome back</h3>
+    <p class="text-muted small mb-4">Sign in to your AI SanghaConnect account</p>
 
-<h3>Login</h3>
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label" for="loginEmail">Email</label>
+        <input
+          id="loginEmail"
+          class="form-control"
+          name="email"
+          type="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          required>
+      </div>
 
-<form method="POST">
+      <div class="mb-3">
+        <label class="form-label" for="loginPassword">Password</label>
+        <div class="input-group">
+          <input
+            id="loginPassword"
+            class="form-control"
+            name="password"
+            type="password"
+            placeholder="Enter password"
+            autocomplete="current-password"
+            required>
+          <button class="btn btn-outline-secondary" type="button" id="toggleLoginPw">Show</button>
+        </div>
+      </div>
 
-    <input
-        class="form-control mb-2"
-        name="email"
-        type="email"
-        placeholder="Email"
-        required>
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-medium">Login</button>
+    </form>
 
-    <input
-        class="form-control mb-2"
-        name="password"
-        type="password"
-        placeholder="Password"
-        required>
+    <div class="text-center mt-3 pt-3 border-top">
+      <span class="small text-muted">New member?</span>
+      <a href="/register" class="small fw-medium text-decoration-none ms-1">Create an account</a>
+    </div>
+  </div>
+</div>
 
-    <button class="btn btn-primary">
-        Login
-    </button>
-
-</form>
-
-<a href="/register">New member? Register</a>
-
+<script>
+document.getElementById("toggleLoginPw").addEventListener("click", function () {
+  const input = document.getElementById("loginPassword");
+  const isPw = input.type === "password";
+  input.type = isPw ? "text" : "password";
+  this.textContent = isPw ? "Hide" : "Show";
+});
+</script>
 {% endblock %}

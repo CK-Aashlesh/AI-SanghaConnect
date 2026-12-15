@@ -1,0 +1,155 @@
+:root {
+  --sc-primary: #1d4ed8;
+  --sc-primary-dark: #1e40af;
+  --sc-bg: #f4f6fb;
+  --sc-surface: #ffffff;
+  --sc-border: #e5e7eb;
+  --sc-text: #111827;
+  --sc-muted: #6b7280;
+  --sc-radius: 0.75rem;
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--sc-bg);
+  color: var(--sc-text);
+  overflow-x: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.sc-navbar {
+  background: linear-gradient(135deg, var(--sc-primary) 0%, var(--sc-primary-dark) 100%);
+  box-shadow: 0 2px 10px rgba(17, 24, 39, 0.08);
+}
+
+.sc-main {
+  flex: 1 0 auto;
+  padding-bottom: 2.5rem;
+}
+
+.sc-footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--sc-border);
+  background: var(--sc-surface);
+  color: var(--sc-muted);
+  font-size: 0.85rem;
+}
+
+.card {
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
+}
+
+.sc-stat-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sc-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(17, 24, 39, 0.08);
+}
+
+.sc-auth-card {
+  max-width: 440px;
+  margin: 2rem auto;
+}
+
+.sc-form-card {
+  max-width: 560px;
+}
+
+.sc-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.sc-action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 0.65rem;
+}
+
+.sc-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 46px;
+  font-weight: 500;
+  border-radius: 0.6rem;
+}
+
+.sc-chart-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 250px;
+}
+
+.sc-qr-img {
+  max-width: 230px;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--sc-border);
+  border-radius: 0.5rem;
+  padding: 0.35rem;
+  background: #fff;
+}
+
+.sc-video-frame {
+  width: 100%;
+  max-width: 380px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #111827;
+  border-radius: 0.6rem;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+}
+
+.table thead th {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #4b5563;
+  background-color: #f9fafb;
+  white-space: nowrap;
+}
+
+.sc-pre-line {
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+@media (max-width: 575.98px) {
+  .sc-auth-card {
+    margin: 1rem auto;
+  }
+
+  .sc-action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sc-chart-wrap {
+    min-height: 220px;
+  }
+}

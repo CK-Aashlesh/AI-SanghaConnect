@@ -1,86 +1,70 @@
 {% extends "base.html" %}
-
 {% block content %}
 
-<h3>Members</h3>
-
-<div class="table-responsive">
-  <table class="table table-striped mt-3">
-
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Role</th>
-        <th>Status</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-
-    <tbody>
-
-      {% for m in members %}
-      <tr>
-
-        <td>{{ m.id }}</td>
-        <td>{{ m.name }}</td>
-        <td>{{ m.email }}</td>
-        <td>{{ m.role }}</td>
-
-        <td>
-          {% if m.status == 'active' %}
-            <span class="badge bg-success">active</span>
-          {% elif m.status == 'pending' %}
-            <span class="badge bg-warning text-dark">pending</span>
-          {% else %}
-            <span class="badge bg-secondary">inactive</span>
-          {% endif %}
-        </td>
-
-        <td>
-
-          {% if m.status != 'active' %}
-          <form method="POST"
-                action="/admin/members/{{ m.id }}/approve"
-                class="d-inline">
-
-            <button class="btn btn-sm btn-success">
-              Approve
-            </button>
-
-          </form>
-          {% endif %}
-
-          {% if m.status == 'active' and m.id != session['user_id'] %}
-          <form method="POST"
-                action="/admin/members/{{ m.id }}/deactivate"
-                class="d-inline">
-
-            <button class="btn btn-sm btn-danger">
-              Deactivate
-            </button>
-
-          </form>
-          {% endif %}
-
-        </td>
-
-      </tr>
-
-      {% else %}
-
-      <tr>
-        <td colspan="6" class="text-center">
-          No members yet.
-        </td>
-      </tr>
-
-      {% endfor %}
-
-    </tbody>
-
-  </table>
+<div class="sc-page-header">
+  <div>
+    <h3 class="fw-bold mb-1">Members</h3>
+    <p class="text-muted small mb-0">Approve new registrations or manage member status</p>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="/dashboard">Back to dashboard</a>
 </div>
 
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in members %}
+        <tr>
+          <td class="text-muted">{{ m.id }}</td>
+          <td class="fw-medium">{{ m.name }}</td>
+          <td class="text-break">{{ m.email }}</td>
+          <td class="text-capitalize">{{ m.role }}</td>
+          <td>
+            {% if m.status == 'active' %}
+              <span class="badge bg-success">active</span>
+            {% elif m.status == 'pending' %}
+              <span class="badge bg-warning text-dark">pending</span>
+            {% else %}
+              <span class="badge bg-secondary">inactive</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex flex-wrap gap-1">
+              {% if m.status != 'active' %}
+              <form method="POST" action="/admin/members/{{ m.id }}/approve" class="m-0">
+                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+              </form>
+              {% endif %}
+
+              {% if m.status == 'active' and m.id != session['user_id'] %}
+              <form method="POST" action="/admin/members/{{ m.id }}/deactivate" class="m-0" onsubmit="return confirm('Deactivate {{ m.name }}?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Deactivate</button>
+              </form>
+              {% endif %}
+
+              {% if m.id == session['user_id'] %}
+                <span class="small text-muted">Current user</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">No members yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}

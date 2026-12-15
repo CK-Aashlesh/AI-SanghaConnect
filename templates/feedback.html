@@ -1,43 +1,79 @@
 {% extends "base.html" %}
 {% block content %}
-<h3>Feedback and Problems</h3>
-<p class="text-muted">Tell the admin about any problem, for example a payment that was not verified. You can type, record a voice message, or both. Only you and the admin can listen to your voice message.</p>
-<form method="POST" action="/feedback/new" enctype="multipart/form-data" class="card p-3 mb-4" style="max-width:560px">
-  <label class="form-label">Category</label>
-  <select class="form-select mb-2" name="category" required>
-    {% for c in categories %}<option>{{ c }}</option>{% endfor %}
-  </select>
-  <label class="form-label">Related payment (optional)</label>
-  <select class="form-select mb-2" name="payment_id">
-    <option value="">None</option>
-    {% for p in payments %}<option value="{{ p.id }}">{{ p.month }} - UTR {{ p.utr }} ({{ p.status }})</option>{% endfor %}
-  </select>
-  <label class="form-label">Subject</label>
-  <input class="form-control mb-2" name="subject" maxlength="100" required>
-  <label class="form-label">Message</label>
-  <textarea class="form-control mb-2" name="message" rows="3" maxlength="2000" placeholder="Type here, or record a voice message below"></textarea>
-  {% include "_voice_box.html" %}
-  <button class="btn btn-primary">Send</button>
-</form>
 
-<h5>My feedback</h5>
-{% for f in items %}
-<div class="card mb-2"><div class="card-body">
-  <div class="d-flex justify-content-between flex-wrap gap-1">
-    <strong>{{ f.subject }}</strong>
-    <span class="badge {% if f.status == 'Resolved' %}bg-success{% elif f.status == 'In Progress' %}bg-info text-dark{% else %}bg-warning text-dark{% endif %}">{{ f.status }}</span>
+<div class="sc-page-header">
+  <div>
+    <h3 class="fw-bold mb-1">Feedback and Problems</h3>
+    <p class="text-muted small mb-0">
+      Report any issue or payment question by text or voice. Only you and the admin can listen to your voice message.
+    </p>
   </div>
-  <small class="text-muted">{{ f.category }} · {{ f.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
-  {% if f.message %}<p class="mt-2 mb-1" style="white-space:pre-line">{{ f.message }}</p>{% endif %}
-  {% if f.voice_file %}<audio controls preload="none" class="w-100 my-1" src="/voice/feedback/{{ f.voice_file }}"></audio>{% endif %}
-  {% if f.admin_reply or f.reply_voice %}
-  <div class="border-start border-3 ps-2 mt-2">
-    <small class="text-muted">Admin reply</small>
-    {% if f.admin_reply %}<p class="mb-1" style="white-space:pre-line">{{ f.admin_reply }}</p>{% endif %}
-    {% if f.reply_voice %}<audio controls preload="none" class="w-100" src="/voice/feedback/{{ f.reply_voice }}"></audio>{% endif %}
+  <a class="btn btn-outline-secondary btn-sm" href="/dashboard">Back to dashboard</a>
+</div>
+
+<div class="row g-4 align-items-start">
+  <div class="col-12 col-lg-5">
+    <form method="POST" action="/feedback/new" enctype="multipart/form-data" class="card p-3 p-sm-4">
+      <h6 class="fw-bold mb-3">Send Feedback</h6>
+
+      <div class="mb-2">
+        <label class="form-label" for="fbCategory">Category</label>
+        <select id="fbCategory" class="form-select" name="category" required>
+          {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-2">
+        <label class="form-label" for="fbPayment">Related payment (optional)</label>
+        <select id="fbPayment" class="form-select" name="payment_id">
+          <option value="">None</option>
+          {% for p in payments %}<option value="{{ p.id }}">{{ p.month }} - UTR {{ p.utr }} ({{ p.status }})</option>{% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-2">
+        <label class="form-label" for="fbSubject">Subject</label>
+        <input id="fbSubject" class="form-control" name="subject" minlength="3" maxlength="100" placeholder="Short summary" required>
+      </div>
+
+      <div class="mb-2">
+        <label class="form-label" for="fbMessage">Message</label>
+        <textarea id="fbMessage" class="form-control" name="message" rows="3" maxlength="2000" placeholder="Type at least 10 characters, or record a voice message below"></textarea>
+      </div>
+
+      {% include "_voice_box.html" %}
+      <button type="submit" class="btn btn-primary w-100 mt-1">Send Feedback</button>
+    </form>
   </div>
-  {% endif %}
-</div></div>
-{% else %}<p class="text-muted">No feedback sent yet.</p>{% endfor %}
+
+  <div class="col-12 col-lg-7">
+    <h5 class="fw-bold mb-3">My Feedback</h5>
+    {% for f in items %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <strong>{{ f.subject }}</strong>
+          <span class="badge {% if f.status == 'Resolved' %}bg-success{% elif f.status == 'In Progress' %}bg-info text-dark{% else %}bg-warning text-dark{% endif %}">{{ f.status }}</span>
+        </div>
+        <div class="small text-muted mt-1">{{ f.category }} · {{ f.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+        {% if f.message %}<p class="mt-2 mb-1 sc-pre-line">{{ f.message }}</p>{% endif %}
+        {% if f.voice_file %}
+          <audio controls preload="none" class="w-100 my-2" src="/voice/feedback/{{ f.voice_file }}"></audio>
+        {% endif %}
+        {% if f.admin_reply or f.reply_voice %}
+        <div class="border-start border-3 border-primary ps-3 mt-3">
+          <div class="small fw-semibold text-primary">Admin reply</div>
+          {% if f.admin_reply %}<p class="mb-1 sc-pre-line">{{ f.admin_reply }}</p>{% endif %}
+          {% if f.reply_voice %}<audio controls preload="none" class="w-100 mt-1" src="/voice/feedback/{{ f.reply_voice }}"></audio>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">No feedback sent yet.</div>
+    {% endfor %}
+  </div>
+</div>
+
 {% include "_voice_script.html" %}
 {% endblock %}
